@@ -28,6 +28,11 @@ CHAPITRES = {
     "1-4-histoire-humaine-genome": "Histoire humaine et génome",
     "1-5-expression-genetique": "Expression génétique",
     "1-6-enzymes": "Les enzymes",
+    "2-1-continents-oceans": "Continents et océans",
+    "2-2-sismologie-thermique": "Sismologie et chaleur",
+    "2-3-mobilite-horizontale": "Mobilité des plaques",
+    "2-4-divergence": "Zones de divergence",
+    "2-5-convergence": "Zones de convergence",
 }
 # fragment d'URL -> (sigle affiché, nom complet)
 SOURCES = {
