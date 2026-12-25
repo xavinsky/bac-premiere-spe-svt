@@ -1,0 +1,9 @@
+# Docs et matière de travail : les passages recopiés des sources ne se publient pas
+CLAUDE.md
+.claude/
+TODO.md
+cours/
+references/
+outils/*
+!outils/publier.py
+__pycache__/
