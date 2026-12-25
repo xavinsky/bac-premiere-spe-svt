@@ -36,17 +36,22 @@ CHAPITRES = {
     "3-1-ecosystemes": "Les écosystèmes",
     "3-2-services-ecosystemiques": "Humanité et écosystèmes",
 }
-# fragment d'URL -> (sigle affiché, nom complet)
+# fragment d'URL -> (sigle affiché, nom complet, page d'accueil de la source)
 SOURCES = {
-    "cache.media.education.gouv.fr": ("BO", "Programme officiel (Bulletin officiel)"),
-    "eduscol.education.gouv.fr": ("É", "Fiche Éduscol"),
-    "svtlyceedevienne.com": ("V", "Cours de Mme Marquet et M. Viora, lycée de Vienne (CC BY-NC-SA 4.0)"),
-    "jimcontent.com": ("G", "Cours de L. Guérin"),
-    "evoluscope.fr": ("C", "Fascicule du lycée Jeanne d'Arc, Clermont-Ferrand"),
-    "planet-vie.ens.fr": ("ENS", "Planet-Vie et Planet-Terre, ENS"),
-    "planet-terre.ens-lyon.fr": ("ENS", "Planet-Vie et Planet-Terre, ENS"),
-    "wikipedia.org": ("W", "Wikipédia (CC BY-SA)"),
-    "ac-bordeaux.fr": ("Ac", "Académie de Bordeaux"),
+    "cache.media.education.gouv.fr": ("BO", "Programme officiel (Bulletin officiel)",
+                                      "https://www.education.gouv.fr/"),
+    "eduscol.education.gouv.fr": ("É", "Fiches Éduscol", "https://eduscol.education.gouv.fr/"),
+    "svtlyceedevienne.com": ("V", "Cours de Mme Marquet et M. Viora, lycée de Vienne (CC BY-NC-SA 4.0)",
+                             "https://svtlyceedevienne.com/"),
+    # pas de page d'accueil connue pour ce cours : le lien ouvre le document
+    "jimcontent.com": ("G", "Cours de L. Guérin",
+                       "https://sd7f71fa78c1ff1bb.jimcontent.com/download/version/1725289680/module/"
+                       "16174150724/name/2025_cours_1S%20HQ.pdf"),
+    "evoluscope.fr": ("C", "Fascicule du lycée Jeanne d'Arc, Clermont-Ferrand", "https://evoluscope.fr/"),
+    "planet-vie.ens.fr": ("PV", "Planet-Vie, ENS", "https://planet-vie.ens.fr/"),
+    "planet-terre.ens-lyon.fr": ("PT", "Planet-Terre, ENS de Lyon", "https://planet-terre.ens-lyon.fr/"),
+    "wikipedia.org": ("W", "Wikipédia (CC BY-SA)", "https://fr.wikipedia.org/"),
+    "ac-bordeaux.fr": ("Ac", "SVT, académie de Bordeaux", "https://ent2d.ac-bordeaux.fr/disciplines/svt/"),
 }
 NOTE = re.compile(r"^\[\^(\d+)\]: \[.*?\]\((\S+?)\) « .* »$", re.M)
 
@@ -59,21 +64,26 @@ def adresse(url):
     return url if "svtlyceedevienne.com" in url else re.sub(r"#:~:.*", "", url)
 
 
+def repere(sigle, url, titre, classe="sigle"):
+    """Lettres d'une source, de même apparence dans le cours et dans la section Références."""
+    return (f'<a class="{classe}" href="{html.escape(url)}" title="{html.escape(titre)}" '
+            f'target="_blank" rel="noopener">{sigle}</a>')
+
+
 def en_ligne(texte, notes):
     """Gras et renvois d'une ligne ; les renvois identiques n'apparaissent qu'une fois."""
     vus = set()
 
     def renvoi(m):
         url = adresse(notes[m[1]])
-        sigle, nom = source(url)
+        sigle, nom, _ = source(url)
         page = re.search(r"#page=(\d+)", url)
         cle = (sigle, page[1] if page else None)
         if cle in vus:
             return ""
         vus.add(cle)
         titre = nom + (f", page {page[1]}" if page else "")
-        return (f'<a class="ref" href="{html.escape(url)}" title="{html.escape(titre)}" '
-                f'target="_blank" rel="noopener">{sigle}</a>')
+        return repere(sigle, url, titre, "sigle ref")
 
     texte = html.escape(texte, quote=False)
     texte = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", texte)
@@ -197,14 +207,15 @@ def page(fichier, court):
     markdown = (RACINE / "cours" / f"{fichier}.md").read_text(encoding="utf-8")
     titre, sections, corps = convertir(markdown)
     utilisees = dict.fromkeys(source(url) for url in dict(NOTE.findall(markdown)).values())
-    legende = "".join(f"<li><strong>{s}</strong> : {html.escape(n)}</li>" for s, n in utilisees)
+    legende = "".join(f'<li>{repere(s, accueil, n)} <a href="{html.escape(accueil)}" target="_blank" '
+                      f'rel="noopener">{html.escape(n)}</a></li>' for s, n, accueil in utilisees)
     contenu = f"""<h1>{html.escape(titre)}</h1>
 {corps}
 <section class="card">
 <h2>Références</h2>
 <p><label><input type="checkbox" id="avec-ref" autocomplete="off"> Afficher les références dans le cours</label></p>
 <div class="legende">
-<p>Les petites lettres après une phrase ouvrent la source correspondante.</p>
+<p>Dans le cours, ces repères ouvrent la source de la phrase.</p>
 <ul>{legende}</ul>
 </div>
 </section>"""
