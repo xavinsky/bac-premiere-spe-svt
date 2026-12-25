@@ -139,7 +139,6 @@ def page(fichier, court):
 </aside>
 <main>
 <h1>{html.escape(titre)}</h1>
-<p class="lead">Première version d'un cours de révision, pour avis. Rédigé par une IA à partir du programme et de cours de professeurs, sans relecture par un professeur : en cas de désaccord, le cours de ta classe prime.</p>
 {corps}
 <section class="card">
 <h2>Ton avis</h2>
