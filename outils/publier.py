@@ -35,6 +35,10 @@ CHAPITRES = {
     "2-5-convergence": "Zones de convergence",
     "3-1-ecosystemes": "Les écosystèmes",
     "3-2-services-ecosystemiques": "Humanité et écosystèmes",
+    "4-1-mutations-sante": "Mutations et santé",
+    "4-2-patrimoine-sante": "Patrimoine génétique et santé",
+    "4-3-cancerisation": "Cancérisation",
+    "4-4-antibiotiques": "Résistance aux antibiotiques",
 }
 # fragment d'URL -> (sigle affiché, nom complet, page d'accueil de la source)
 SOURCES = {
