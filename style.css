@@ -193,3 +193,4 @@ body:has(#avec-ref:checked) .legende{display:block;}
 pre{background:var(--surface2); border:1px solid var(--border); padding:6px 10px; overflow-x:auto;}
 details{margin:6px 0;}
 summary{cursor:pointer; font-weight:700; color:var(--h2);}
+.side a.section{padding:2px 12px 2px 24px; font-size:.86em;}

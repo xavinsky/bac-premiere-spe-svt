@@ -13,8 +13,22 @@ import re
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
-# fichier du cours -> (page produite, nom court)
-CHAPITRES = {"1-6-enzymes": ("index.html", "Les enzymes")}
+PARTIES = {
+    "1": "Patrimoine génétique",
+    "2": "Dynamique interne de la Terre",
+    "3": "Écosystèmes",
+    "4": "Variation génétique et santé",
+    "5": "Système immunitaire",
+}
+# chapitres publiés : fichier du cours (et de la page) -> nom court
+CHAPITRES = {
+    "1-1-divisions-cellulaires": "Divisions cellulaires",
+    "1-2-replication": "Réplication de l'ADN",
+    "1-3-mutations": "Mutations",
+    "1-4-histoire-humaine-genome": "Histoire humaine et génome",
+    "1-5-expression-genetique": "Expression génétique",
+    "1-6-enzymes": "Les enzymes",
+}
 # fragment d'URL -> (sigle affiché, nom complet)
 SOURCES = {
     "cache.media.education.gouv.fr": ("BO", "Programme officiel (Bulletin officiel)"),
@@ -22,6 +36,10 @@ SOURCES = {
     "svtlyceedevienne.com": ("V", "Cours de Mme Marquet et M. Viora, lycée de Vienne (CC BY-NC-SA 4.0)"),
     "jimcontent.com": ("G", "Cours de L. Guérin"),
     "evoluscope.fr": ("C", "Fascicule du lycée Jeanne d'Arc, Clermont-Ferrand"),
+    "planet-vie.ens.fr": ("ENS", "Planet-Vie et Planet-Terre, ENS"),
+    "planet-terre.ens-lyon.fr": ("ENS", "Planet-Vie et Planet-Terre, ENS"),
+    "wikipedia.org": ("W", "Wikipédia (CC BY-SA)"),
+    "ac-bordeaux.fr": ("Ac", "Académie de Bordeaux"),
 }
 NOTE = re.compile(r"^\[\^(\d+)\]: \[.*?\]\((\S+?)\) « .* »$", re.M)
 
@@ -52,6 +70,7 @@ def en_ligne(texte, notes):
 
     texte = html.escape(texte, quote=False)
     texte = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", texte)
+    texte = re.sub(r"(?<![\w*])\*([^*\n]+?)\*(?![\w*])", r"<em>\1</em>", texte)
     texte = re.sub(r"\[([^\]^]+)\]\((\S+?)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', texte)
     return re.sub(r" ?\[\^(\d+)\]", renvoi, texte)
 
@@ -68,7 +87,22 @@ def convertir(markdown):
             corps.append(f"</{liste}>")
             liste = None
 
-    for ligne in texte.split("\n"):
+    lignes = texte.split("\n")
+    for i, ligne in enumerate(lignes):
+        if ligne.startswith("|") and not code:
+            fermer()
+            if ligne.startswith("|---"):
+                continue
+            # un renvoi contient un « | » avant conversion : les notes sont déjà en [^n]
+            cellules = [c.strip() for c in ligne.strip("|").split("|")]
+            entete = i + 1 < len(lignes) and lignes[i + 1].startswith("|---")
+            if entete:
+                corps.append('<div class="tablewrap"><table>')
+            balise = "th" if entete else "td"
+            corps.append("<tr>" + "".join(f"<{balise}>{en_ligne(c, notes)}</{balise}>" for c in cellules) + "</tr>")
+            if i + 1 >= len(lignes) or not lignes[i + 1].startswith("|"):
+                corps.append("</table></div>")
+            continue
         if ligne.startswith("```"):
             fermer()
             corps.append("</pre>" if code else "<pre>")
@@ -103,17 +137,30 @@ def convertir(markdown):
     return titre, sections, "\n".join(corps) + "\n</section>"
 
 
-def page(fichier, court):
-    titre, sections, corps = convertir((RACINE / "cours" / f"{fichier}.md").read_text(encoding="utf-8"))
-    menu = "\n".join(f'<a href="#{a}">{html.escape(n)}</a>' for a, n in sections)
-    legende = "".join(f"<li><strong>{s}</strong> : {html.escape(n)}</li>" for s, n in SOURCES.values())
+def menu_chapitres(courant, sections):
+    """Barre latérale : les chapitres par partie, et les sections du chapitre ouvert."""
+    blocs = []
+    for numero, partie in PARTIES.items():
+        chapitres = [(f, c) for f, c in CHAPITRES.items() if f.startswith(numero + "-")]
+        if not chapitres:
+            continue
+        blocs.append(f'<div class="side-label">{numero}. {html.escape(partie)}</div>')
+        for fichier, court in chapitres:
+            actif = ' class="on"' if fichier == courant else ""
+            blocs.append(f'<a{actif} href="{fichier}.html">{numero}.{fichier[2]} {html.escape(court)}</a>')
+            if fichier == courant:
+                blocs += [f'<a class="section" href="#{a}">{html.escape(n)}</a>' for a, n in sections]
+    return "\n".join(blocs)
+
+
+def gabarit(titre_onglet, menu, contenu, sommaire=False):
     return f"""<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{court}, 1re spé SVT</title>
+<title>{html.escape(titre_onglet)}, 1re spé SVT</title>
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
 </head>
@@ -121,26 +168,16 @@ def page(fichier, court):
 <nav class="nav">
   <a class="brand" href="index.html">Prépa SVT 1re spé</a>
   <ul>
-    <li><a class="item on" href="index.html">{court}</a></li>
+    <li><a class="item{" on" if sommaire else ""}" href="index.html">Sommaire</a></li>
     <li><a class="item" href="../edustar/index.html">EduStar</a></li>
   </ul>
 </nav>
 <div class="layout">
 <aside class="side">
-<div class="side-label">Ce chapitre</div>
 {menu}
 </aside>
 <main>
-<h1>{html.escape(titre)}</h1>
-{corps}
-<section class="card">
-<h2>Références</h2>
-<p><label><input type="checkbox" id="avec-ref" autocomplete="off"> Afficher les références dans le cours</label></p>
-<div class="legende">
-<p>Les petites lettres après une phrase ouvrent la source correspondante.</p>
-<ul>{legende}</ul>
-</div>
-</section>
+{contenu}
 <footer>D'après, notamment, le cours de Mme Marquet et M. Viora, lycée de Vienne. Contenu sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Les sources citées gardent leurs droits.</footer>
 </main>
 </div>
@@ -149,10 +186,39 @@ def page(fichier, court):
 """
 
 
+def page(fichier, court):
+    markdown = (RACINE / "cours" / f"{fichier}.md").read_text(encoding="utf-8")
+    titre, sections, corps = convertir(markdown)
+    utilisees = dict.fromkeys(source(url) for url in dict(NOTE.findall(markdown)).values())
+    legende = "".join(f"<li><strong>{s}</strong> : {html.escape(n)}</li>" for s, n in utilisees)
+    contenu = f"""<h1>{html.escape(titre)}</h1>
+{corps}
+<section class="card">
+<h2>Références</h2>
+<p><label><input type="checkbox" id="avec-ref" autocomplete="off"> Afficher les références dans le cours</label></p>
+<div class="legende">
+<p>Les petites lettres après une phrase ouvrent la source correspondante.</p>
+<ul>{legende}</ul>
+</div>
+</section>"""
+    return gabarit(court, menu_chapitres(fichier, sections), contenu)
+
+
+def sommaire():
+    blocs = ["<h1>SVT, spécialité première</h1>"]
+    for numero, partie in PARTIES.items():
+        liens = "".join(f'<li><a href="{f}.html">{numero}.{f[2]} {html.escape(c)}</a></li>'
+                        for f, c in CHAPITRES.items() if f.startswith(numero + "-"))
+        blocs.append(f'<section class="card"><h2>{numero}. {html.escape(partie)}</h2>'
+                     + (f"<ul>{liens}</ul>" if liens else "<p>En préparation.</p>") + "</section>")
+    return gabarit("Sommaire", menu_chapitres(None, []), "\n".join(blocs), sommaire=True)
+
+
 def main():
-    for fichier, (sortie, court) in CHAPITRES.items():
-        (RACINE / sortie).write_text(page(fichier, court), encoding="utf-8")
-        print(sortie)
+    for fichier, court in CHAPITRES.items():
+        (RACINE / f"{fichier}.html").write_text(page(fichier, court), encoding="utf-8")
+    (RACINE / "index.html").write_text(sommaire(), encoding="utf-8")
+    print(len(CHAPITRES), "chapitres")
 
 
 if __name__ == "__main__":
