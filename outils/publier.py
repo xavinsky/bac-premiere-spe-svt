@@ -129,6 +129,7 @@ def page(fichier, court):
   <a class="brand" href="index.html">Prépa SVT 1re spé</a>
   <ul>
     <li><a class="item on" href="index.html">{court}</a></li>
+    <li><a class="item" href="../edustar/index.html">EduStar</a></li>
   </ul>
 </nav>
 <div class="layout">
