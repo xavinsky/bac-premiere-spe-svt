@@ -39,6 +39,9 @@ CHAPITRES = {
     "4-2-patrimoine-sante": "Patrimoine génétique et santé",
     "4-3-cancerisation": "Cancérisation",
     "4-4-antibiotiques": "Résistance aux antibiotiques",
+    "5-1-immunite-innee": "Immunité innée",
+    "5-2-immunite-adaptative": "Immunité adaptative",
+    "5-3-immunite-sante": "Immunité et santé",
 }
 # fragment d'URL -> (sigle affiché, nom complet, page d'accueil de la source)
 SOURCES = {
