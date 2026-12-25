@@ -185,9 +185,11 @@ footer{color:var(--muted); padding:4px 0;}
 
 /* Renvois vers les sources */
 .ref{font-family:var(--fb); font-size:.7em; font-weight:700; text-decoration:none; margin-left:3px; padding:0 3px;
-  background:var(--h1-soft); color:var(--h1); white-space:nowrap;}
+  background:var(--h1-soft); color:var(--h1); white-space:nowrap; display:none;}
 .ref:hover{background:var(--h2-soft); color:var(--h2);}
-body:has(#sans-ref:checked) .ref{display:none;}
+body:has(#avec-ref:checked) .ref{display:inline;}
+.legende{display:none;}
+body:has(#avec-ref:checked) .legende{display:block;}
 pre{background:var(--surface2); border:1px solid var(--border); padding:6px 10px; overflow-x:auto;}
 details{margin:6px 0;}
 summary{cursor:pointer; font-weight:700; color:var(--h2);}

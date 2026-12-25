@@ -140,14 +140,20 @@ def page(fichier, court):
 <main>
 <h1>{html.escape(titre)}</h1>
 <p class="lead">Première version d'un cours de révision, pour avis. Rédigé par une IA à partir du programme et de cours de professeurs, sans relecture par un professeur : en cas de désaccord, le cours de ta classe prime.</p>
-<p class="info">Les petites lettres après une phrase ouvrent la source correspondante. <label><input type="checkbox" id="sans-ref"> les masquer</label></p>
-<ul>{legende}</ul>
 {corps}
 <section class="card">
 <h2>Ton avis</h2>
 <ul>{questions}</ul>
 </section>
-<footer>Contenu sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Les sources citées gardent leurs droits.</footer>
+<section class="card">
+<h2>Références</h2>
+<p><label><input type="checkbox" id="avec-ref" autocomplete="off"> Afficher les références dans le cours</label></p>
+<div class="legende">
+<p>Les petites lettres après une phrase ouvrent la source correspondante.</p>
+<ul>{legende}</ul>
+</div>
+</section>
+<footer>D'après, notamment, le cours de Mme Marquet et M. Viora, lycée de Vienne. Contenu sous licence <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr">CC BY-NC-SA 4.0</a>. Les sources citées gardent leurs droits.</footer>
 </main>
 </div>
 </body>
