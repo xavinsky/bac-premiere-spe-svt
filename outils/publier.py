@@ -24,12 +24,6 @@ SOURCES = {
     "evoluscope.fr": ("C", "Fascicule du lycée Jeanne d'Arc, Clermont-Ferrand"),
 }
 NOTE = re.compile(r"^\[\^(\d+)\]: \[.*?\]\((\S+?)\) « .* »$", re.M)
-QUESTIONS = [
-    "Le niveau est-il celui de ton cours : trop détaillé, juste, pas assez ?",
-    "Qu'est-ce qui manque par rapport à ce que ton professeur a fait ?",
-    "Quelles parties t'aident le plus : le cours, les savoir-faire, les pièges, l'auto-test ?",
-    "Un passage pas clair, ou qui contredit ton cours ?",
-]
 
 
 def source(url):
@@ -113,7 +107,6 @@ def page(fichier, court):
     titre, sections, corps = convertir((RACINE / "cours" / f"{fichier}.md").read_text(encoding="utf-8"))
     menu = "\n".join(f'<a href="#{a}">{html.escape(n)}</a>' for a, n in sections)
     legende = "".join(f"<li><strong>{s}</strong> : {html.escape(n)}</li>" for s, n in SOURCES.values())
-    questions = "".join(f"<li>{html.escape(q)}</li>" for q in QUESTIONS)
     return f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -140,10 +133,6 @@ def page(fichier, court):
 <main>
 <h1>{html.escape(titre)}</h1>
 {corps}
-<section class="card">
-<h2>Ton avis</h2>
-<ul>{questions}</ul>
-</section>
 <section class="card">
 <h2>Références</h2>
 <p><label><input type="checkbox" id="avec-ref" autocomplete="off"> Afficher les références dans le cours</label></p>
