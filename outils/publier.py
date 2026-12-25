@@ -33,6 +33,8 @@ CHAPITRES = {
     "2-3-mobilite-horizontale": "Mobilité des plaques",
     "2-4-divergence": "Zones de divergence",
     "2-5-convergence": "Zones de convergence",
+    "3-1-ecosystemes": "Les écosystèmes",
+    "3-2-services-ecosystemiques": "Humanité et écosystèmes",
 }
 # fragment d'URL -> (sigle affiché, nom complet)
 SOURCES = {
