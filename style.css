@@ -191,6 +191,17 @@ footer{color:var(--muted); padding:4px 0;}
 body:has(#avec-ref:checked) .ref{display:inline;}
 .legende li{list-style:none;}
 pre{background:var(--surface2); border:1px solid var(--border); padding:6px 10px; overflow-x:auto;}
-details{margin:6px 0;}
-summary{cursor:pointer; font-weight:700; color:var(--h2);}
+/* Auto-test : une réponse par question, sous son bouton */
+.question{margin:6px 0; padding-bottom:5px; border-bottom:1px solid var(--border);}
+.question input{position:absolute; opacity:0; width:1px; height:1px;}
+.question div{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.question label{flex:none; min-width:9.5em; text-align:center; padding:1px 9px; border-radius:var(--r-small); cursor:pointer;
+  background:var(--h1-soft); color:var(--h1); font-size:.85em; font-weight:700;}
+.question label:hover{background:var(--h2-soft); color:var(--h2);}
+.question input:focus-visible ~ div label{outline:2px solid var(--h1); outline-offset:2px;}
+.reponse{display:none; margin:3px 0 0; color:var(--h3); font-weight:700;}
+.masquer{display:none;}
+.question input:checked ~ .reponse{display:block;}
+.question input:checked ~ div .voir{display:none;}
+.question input:checked ~ div .masquer{display:inline;}
 .side a.section{padding:2px 12px 2px 24px; font-size:.86em;}

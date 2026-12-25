@@ -99,6 +99,24 @@ def en_ligne(texte, notes):
     return re.sub(r" ?\[\^(\d+)\]", renvoi, texte)
 
 
+def reponses(ligne, corps, notes):
+    """Place chaque réponse de « Réponses : 1. … 2. … » sous sa question, masquée derrière un bouton."""
+    debut = len(corps) - 1 - corps[::-1].index("<ol>")
+    questions = [i for i in range(debut, len(corps)) if corps[i].startswith("<li>")]
+    textes, reste = [], ligne.split(":", 1)[1].strip().removeprefix("1. ")
+    for n in range(2, len(questions) + 1):
+        texte, separateur, reste = reste.partition(f". {n}. ")
+        assert separateur, f"réponse {n} absente : {ligne}"
+        textes.append(texte + ".")
+    textes.append(reste)
+    for n, (i, texte) in enumerate(zip(questions, textes), 1):
+        question = corps[i].removeprefix("<li>").removesuffix("</li>")
+        corps[i] = (f'<li class="question"><input type="checkbox" id="q{n}" autocomplete="off">'
+                    f'<div><span>{question}</span><label for="q{n}"><span class="voir">Voir la réponse</span>'
+                    f'<span class="masquer">Masquer</span></label></div>'
+                    f'<p class="reponse">{en_ligne(texte, notes)}</p></li>')
+
+
 def convertir(markdown):
     """Rend (titre, [(ancre, nom de section)], corps HTML)."""
     notes = dict(NOTE.findall(markdown))
@@ -153,7 +171,7 @@ def convertir(markdown):
             corps.append(f"<li>{en_ligne(m[2], notes)}</li>")
         elif ligne.startswith("Réponses :"):
             fermer()
-            corps.append(f"<details><summary>Voir les réponses</summary><p>{en_ligne(ligne[11:], notes)}</p></details>")
+            reponses(ligne, corps, notes)
         elif ligne.strip():
             fermer()
             corps.append(f"<p>{en_ligne(ligne, notes)}</p>")
